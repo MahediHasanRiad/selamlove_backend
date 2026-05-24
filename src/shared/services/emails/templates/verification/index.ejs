@@ -1,0 +1,31 @@
+<%- await include('../partials/header') %>
+
+<h2 style="font-size: 22px; color: #222; margin-bottom: 12px;">
+	Hi <%= username || 'there' %>,
+</h2>
+
+<p>
+	We received a request to verify your email address for <strong><%= appName %></strong>.
+	Use the verification code below to continue.
+</p>
+
+<div class="code-box" aria-label="Verification code">
+	<span><%= verificationCode %></span>
+	<small>This code expires in 24 hours.</small>
+</div>
+
+<p>
+	If you did not create an account, you can safely ignore this email.
+</p>
+
+<div class="alert-warning">
+	For your security, never share this code with anyone.
+</div>
+
+<hr class="divider" />
+
+<p style="font-size: 13px; color: #777;">
+	Need help? Reply to this email and our team will help you out.
+</p>
+
+<%- await include('../partials/footer') %>

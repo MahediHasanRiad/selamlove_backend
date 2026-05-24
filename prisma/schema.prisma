@@ -1,0 +1,588 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  APPLE
+  FACEBOOK
+}
+
+enum Gender {
+  MAN
+  WOMAN
+  OTHER
+}
+
+enum Ethnicity {
+  ETHIOPIAN
+  ERITREAN
+  BOTH
+  OTHER
+}
+
+enum RelationshipIntent {
+  LONG_TERM
+  SHORT_TERM
+  MARRIAGE
+  FRIENDSHIP
+  UNSURE
+}
+
+enum SwipeAction {
+  LIKE
+  PASS
+  SUPERLIKE
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  GIF
+  ICEBREAKER
+}
+
+enum SubscriptionPlan {
+  FREE
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  TRIAL
+}
+
+enum PaymentProvider {
+  APPLE
+  GOOGLE
+  STRIPE
+  NONE
+}
+
+enum ReportType {
+  REPORT
+  BLOCK
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  FAKE_PROFILE
+  INAPPROPRIATE_CONTENT
+  UNDERAGE
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationType {
+  MATCH
+  MESSAGE
+  LIKE
+  SUPERLIKE
+  BOOST
+  SYSTEM
+  SUBSCRIPTION
+}
+
+enum TwoFactorMethod {
+  EMAIL
+  SMS
+  TOTP
+}
+
+enum OtpPurpose {
+  EMAIL_VERIFY
+  PHONE_VERIFY
+  TWO_FACTOR
+  PASSWORD_RESET
+}
+
+enum BullingType {
+  PURCHASE
+  RENEWAL
+  CANCELLATION
+  REFUND
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum HeightUnit {
+  CM
+  INCH
+}
+
+enum KycDocumentType {
+  NID
+  PASSPORT
+  DRIVERS_LICENSE
+}
+
+enum KycStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VisibilityMode {
+  EVERYONE
+  MATCHES_ONLY
+  HIDDEN
+}
+
+// 1. USER — Auth + Account
+model User {
+  id       String  @id @default(uuid())
+  name     String
+  email    String  @unique
+  password String?
+  phone    String? @unique
+  role     Role    @default(USER)
+
+  // Verification state
+  isEmailVerified Boolean @default(false)
+  isPhoneVerified Boolean @default(false)
+  isActive        Boolean @default(true)
+
+  // Social auth
+  authProvider AuthProvider @default(EMAIL)
+  googleId     String?      @unique
+  appleId      String?      @unique
+
+  // 2FA
+  twoFactorEnabled Boolean          @default(false)
+  twoFactorMethod  TwoFactorMethod?
+
+  // Tokens
+  emailVerifyToken    String?
+  emailVerifyExpiry   DateTime?
+  passwordResetToken  String?
+  passwordResetExpiry DateTime?
+
+  // Push notifications
+  fcmToken String?
+
+  // Timestamps
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // KYC
+  kycStatus KycStatus @default(NOT_SUBMITTED)
+
+  // Relations
+  profile                 Profile?
+  swipesGiven             Swipe[]                  @relation("SwipeFrom")
+  swipesReceived          Swipe[]                  @relation("SwipeTo")
+  matches                 MatchUser[]
+  messagesSent            Message[]
+  subscription            Subscription?
+  reports                 Report[]                 @relation("ReporterRelation")
+  reportedBy              Report[]                 @relation("ReportedRelation")
+  notifications           Notification[]
+  otpCodes                OtpCode[]
+  totpSecret              TotpSecret?
+  refreshTokens           RefreshToken[]
+  boosts                  Boost[]
+  sessions                Session[]
+  kycVerification         KycVerification?
+  notificationPreferences NotificationPreferences?
+
+  @@map("users")
+}
+
+// 2. REFRESH TOKEN — JWT rotation
+model RefreshToken {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String
+  deviceInfo String? // e.g. "iPhone 15 / iOS 17"
+  ipAddress  String?
+  sessionId  String? // link to Session for lifecycle sync
+  isRevoked  Boolean   @default(false)
+  revokedAt  DateTime?
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  session Session? @relation(fields: [sessionId], references: [id])
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+// 3. SESSION — one row per (user, device); upserted on every login
+model Session {
+  id         String   @id @default(uuid())
+  userId     String
+  deviceId   String   @default(uuid()) // client-generated stable UUID (X-Device-Id header)
+  deviceInfo String? // raw user-agent, metadata only
+  ipAddress  String?
+  fcmToken   String? // per-device FCM push token
+  isActive   Boolean  @default(true)
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  user          User           @relation(fields: [userId], references: [id])
+  refreshTokens RefreshToken[]
+
+  @@unique([userId, deviceId])
+  @@index([userId, isActive])
+  @@map("sessions")
+}
+
+// 4. OTP CODE — 2FA + verification
+// Covers: email verify, phone verify, 2FA login, password reset
+model OtpCode {
+  id        String          @id @default(uuid())
+  userId    String
+  codeHash  String
+  purpose   OtpPurpose
+  method    TwoFactorMethod
+  attempts  Int             @default(0) // max 5 attempts then lock
+  isUsed    Boolean         @default(false)
+  expiresAt DateTime
+  createdAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("otp_codes")
+}
+
+// 5. TOTP SECRET — Authenticator app 2FA
+
+model TotpSecret {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  secret      String
+  backupCodes String[]
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("totp_secrets")
+}
+
+// 6. PROFILE — Discovery data
+model Profile {
+  id          String    @id @default(uuid())
+  userId      String    @unique
+  name        String
+  avatarUrl   String?
+  avatarId    String? // Cloudinary public_id for avatar management
+  dateOfBirth DateTime?
+  gender      Gender?
+  bio         String?
+  interests   String[]
+
+  // Physical
+  height     Float?
+  heightUnit HeightUnit @default(CM)
+
+  // Habesha-specific
+  ethnicity          Ethnicity?
+  religion           String?
+  languages          String?
+  education          String?
+  profession         String?
+  relationshipIntent RelationshipIntent?
+
+  // Location
+  locationLng Float?
+  locationLat Float?
+  city        String?
+  country     String?
+
+  // Badges
+  isVerifiedBadge Boolean @default(false)
+
+  // Privacy & visibility
+  visibilityMode VisibilityMode @default(EVERYONE)
+
+  // Discovery preferences
+  prefAgeMin        Int        @default(18)
+  prefAgeMax        Int        @default(60)
+  prefGenders       Gender?
+  prefMaxDistanceKm Int        @default(100)
+  prefCountries     String[]
+  prefEthnicities   Ethnicity?
+  prefOnlyVerified  Boolean    @default(false)
+
+  // Completion
+  profileCompleteness Int     @default(0)
+  onboardingComplete  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([locationLat, locationLng])
+  @@map("profiles")
+}
+
+// 7. SWIPE
+model Swipe {
+  id         String      @id @default(uuid())
+  fromUserId String
+  toUserId   String
+  action     SwipeAction
+  createdAt  DateTime    @default(now())
+
+  fromUser User @relation("SwipeFrom", fields: [fromUserId], references: [id])
+  toUser   User @relation("SwipeTo", fields: [toUserId], references: [id])
+
+  @@unique([fromUserId, toUserId])
+  @@index([toUserId, action])
+  @@index([fromUserId, createdAt])
+  @@map("swipes")
+}
+
+// 9. MATCH
+model Match {
+  id            String    @id @default(uuid())
+  isActive      Boolean   @default(true)
+  matchedAt     DateTime  @default(now())
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  users    MatchUser[]
+  messages Message[]
+
+  @@index([lastMessageAt])
+  @@map("matches")
+}
+
+// Junction table for Match <-> User (many-to-many)
+model MatchUser {
+  id          String @id @default(uuid())
+  matchId     String
+  userId      String
+  unreadCount Int    @default(0)
+
+  match Match @relation(fields: [matchId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([matchId, userId])
+  @@index([userId])
+  @@map("match_users")
+}
+
+// 10. MESSAGE
+model Message {
+  id        String      @id @default(uuid())
+  matchId   String
+  senderId  String
+  content   String
+  type      MessageType @default(TEXT)
+  mediaUrl  String?
+  isRead    Boolean     @default(false)
+  readAt    DateTime?
+  isDeleted Boolean     @default(false)
+  createdAt DateTime    @default(now())
+
+  match  Match @relation(fields: [matchId], references: [id])
+  sender User  @relation(fields: [senderId], references: [id])
+
+  @@index([matchId, createdAt])
+  @@index([senderId])
+  @@map("messages")
+}
+
+// 11. SUBSCRIPTION
+model Subscription {
+  id            String             @id @default(uuid())
+  userId        String             @unique
+  plan          SubscriptionPlan   @default(FREE)
+  status        SubscriptionStatus @default(ACTIVE)
+  provider      PaymentProvider    @default(NONE)
+  transactionId String? // IAP transaction ID
+  receiptData   String? // raw Apple/Google receipt for server validation
+  autoRenew     Boolean            @default(true)
+  startDate     DateTime?
+  endDate       DateTime?
+
+  // Feature flags — denormalized for fast permission checks
+  featUnlimitedLikes  Boolean @default(false)
+  featAdvancedFilters Boolean @default(false)
+  featSeeWhoLikedYou  Boolean @default(false)
+  featBoostsPerMonth  Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  billingEvents BillingEvent[]
+
+  @@index([endDate, status])
+  @@map("subscriptions")
+}
+
+// 12. BILLING EVENT — payment audit trail
+model BillingEvent {
+  id             String          @id @default(uuid())
+  subscriptionId String
+  type           BullingType
+  provider       PaymentProvider
+  transactionId  String
+  amount         Float
+  currency       String          @default("GBP")
+  receiptData    String?
+  createdAt      DateTime        @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@index([subscriptionId])
+  @@map("billing_events")
+}
+
+// 13. BOOST — Premium profile boost
+model Boost {
+  id          String   @id @default(uuid())
+  userId      String
+  isActive    Boolean  @default(true)
+  startedAt   DateTime @default(now())
+  endsAt      DateTime
+  impressions Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isActive])
+  @@index([endsAt])
+  @@map("boosts")
+}
+
+// 14. REPORT / BLOCK
+model Report {
+  id          String        @id @default(uuid())
+  reporterId  String
+  reportedId  String
+  type        ReportType
+  reason      ReportReason?
+  description String?
+  status      ReportStatus  @default(PENDING)
+  reviewedBy  String? // admin user id
+  reviewedAt  DateTime?
+  createdAt   DateTime      @default(now())
+
+  reporter User @relation("ReporterRelation", fields: [reporterId], references: [id])
+  reported User @relation("ReportedRelation", fields: [reportedId], references: [id])
+
+  @@index([reporterId, reportedId])
+  @@index([reportedId, status])
+  @@map("reports")
+}
+
+// 15. NOTIFICATION
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  dataJson  String?
+  isRead    Boolean          @default(false)
+  isSent    Boolean          @default(false) // FCM delivered
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// 16. KYC VERIFICATION
+model KycVerification {
+  id              String          @id @default(uuid())
+  userId          String          @unique
+  documentType    KycDocumentType
+  frontImageUrl   String
+  frontImageId    String
+  backImageUrl    String
+  backImageId     String
+  status          KycStatus       @default(PENDING)
+  rejectionReason String?
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  submittedAt     DateTime        @default(now())
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([status])
+  @@map("kyc_verifications")
+}
+
+// 18. FAQ ITEMS
+model FaqItem {
+  id       String  @id @default(uuid())
+  question String
+  answer   String  @db.Text
+  order    Int     @default(0)
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, order])
+  @@map("faq_items")
+}
+
+// 19. COMMUNITY RULES
+model CommunityRule {
+  id      String @id @default(uuid())
+  content String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("community_rules")
+}
+
+// 17. NOTIFICATION PREFERENCES
+model NotificationPreferences {
+  id     String @id @default(uuid())
+  userId String @unique
+
+  // Push notifications
+  pushNewMatches   Boolean @default(true)
+  pushMessages     Boolean @default(true)
+  pushProfileLikes Boolean @default(false)
+
+  // Email notifications
+  emailSecurityAlerts Boolean @default(true)
+  emailNewMatches     Boolean @default(true)
+  emailMessages       Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notification_preferences")
+}

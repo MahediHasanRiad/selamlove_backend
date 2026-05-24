@@ -1,0 +1,61 @@
+paths:
+  /:
+    get:
+      summary: Root endpoint
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Plain-text welcome response.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Hello, World!
+
+  /health:
+    get:
+      summary: Check API health
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Plain-text health status.
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /env:
+    get:
+      summary: Show current runtime environment
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Plain-text environment details.
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /fibo/{number}:
+    get:
+      summary: Calculate a Fibonacci number
+      tags:
+        - Health
+      parameters:
+        - in: path
+          name: number
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+          example: 10
+      responses:
+        '200':
+          description: Plain-text Fibonacci result and execution time.
+          content:
+            text/plain:
+              schema:
+                type: string

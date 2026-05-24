@@ -1,0 +1,26 @@
+<%- await include('../partials/header') %>
+
+<h2 style="font-size: 22px; color: #222; margin-bottom: 12px;">
+	Hi <%= username || 'there' %>,
+</h2>
+
+<p>
+	This is a confirmation that the password for your <strong><%= appName %></strong> account was changed successfully.
+</p>
+
+<div class="alert-success">
+	If this was you, no further action is required.
+</div>
+
+<div style="margin-top:18px;">
+	<p>If you did not change your password, please reset it immediately using the link below and contact support.</p>
+	<a class="btn" href="#">Reset your password</a>
+</div>
+
+<hr class="divider" />
+
+<p style="font-size: 13px; color: #777;">
+	If you need help, reply to this email and our team will assist you.
+</p>
+
+<%- await include('../partials/footer') %>

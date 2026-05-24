@@ -1,0 +1,2423 @@
+{
+	"info": {
+		"_postman_id": "bf306121-75c7-406a-8536-af0b9e1be996",
+		"name": "selamlove",
+		"description": "# Socket.IO Events Documentation\n\n## Client → Server Events\n\nThese events are emitted from Flutter client to backend server.\n\n| Event Name | Payload Example | Description |\n|---|---|---|\n| `join-conversation` | `\"match-id\"` | Join a conversation room before receiving chat events |\n| `leave-conversation` | `\"match-id\"` | Leave a conversation room |\n| `send-message` | `{ \"matchId\": \"abc123\", \"content\": \"Hello\", \"type\": \"TEXT\", \"mediaUrl\": null }` | Send a new chat message |\n| `typing-start` | `{ \"matchId\": \"abc123\" }` | Notify other users that typing has started |\n| `typing-stop` | `{ \"matchId\": \"abc123\" }` | Notify other users that typing has stopped |\n| `mark-read` | `{ \"matchId\": \"abc123\" }` | Mark conversation messages as read |\n| `delete-message` | `{ \"matchId\": \"abc123\", \"messageId\": \"msg123\" }` | Delete a message |\n\n---\n\n## Server → Client Events\n\nThese events are emitted from backend server to Flutter client.\n\n| Event Name | Payload Example | Description |\n|---|---|---|\n| `new-message` | `{ \"id\": \"msg123\", \"matchId\": \"abc123\", \"senderId\": \"user123\", \"content\": \"Hello\" }` | Receive a new incoming message |\n| `conversation-updated` | `{ \"matchId\": \"abc123\", \"lastMessage\": {} }` | Update conversation list and latest message |\n| `user-typing` | `{ \"userId\": \"user123\", \"matchId\": \"abc123\" }` | Another user started typing |\n| `user-stopped-typing` | `{ \"userId\": \"user123\", \"matchId\": \"abc123\" }` | Another user stopped typing |\n| `messages-read` | `{ \"matchId\": \"abc123\", \"readBy\": \"user123\" }` | Messages were marked as read |\n| `message-deleted` | `{ \"matchId\": \"abc123\", \"messageId\": \"msg123\" }` | A message was deleted |\n| `user-online` | `{ \"userId\": \"user123\" }` | User came online |\n| `user-offline` | `{ \"userId\": \"user123\" }` | User went offline |\n| `matches-online-status` | `{ \"users\": [{ \"userId\": \"user123\", \"isOnline\": true }] }` | Initial online status sync for matched users |\n| `chat-error` | `{ \"message\": \"Not authorized\" }` | Error emitted from backend |\n\n---\n\n# Message Types\n\n| Type | Description |\n|---|---|\n| `TEXT` | Normal text message |\n| `IMAGE` | Image message |\n| `GIF` | GIF message |\n| `ICEBREAKER` | Icebreaker message |\n\n---\n\n# Important Notes\n\n| Note | Description |\n|---|---|\n| Authentication | JWT token required during socket connection |\n| Room Join | User must join room before receiving events |\n| Real-time Updates | Messages and typing indicators are broadcast instantly |\n| Read Receipts | Managed automatically by backend |\n| Online Presence | Online/offline status managed automatically |\n| Error Handling | Listen to `chat-error` event for backend validation errors |",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "54315377",
+		"_collection_link": "https://bablumia-maktech-7772089.postman.co/workspace/selamlove~0b4baa09-9d93-48eb-8773-32bf5609cba8/collection/54315377-bf306121-75c7-406a-8536-af0b9e1be996?action=share&source=collection_link&creator=54315377"
+	},
+	"item": [
+		{
+			"name": "❤️‍🩹 Health",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/health",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔐 Auth",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Bablu Mia\",\n    \"email\": \"bablumia.maktech@gmail.com\",\n    \"password\": \"12345678\",\n    \"confirmPassword\": \"12345678\",\n    \"country\": \"Bangladesh\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/register",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"bablumia.maktech@gmail.com\",\n    \"code\": \"576703\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/verify-email",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"verify-email"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Resend Verification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"bablumia.maktech@gmail.com\"\n}   ",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/resend-verification",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"resend-verification"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"eden@demo.selamlove.dev\",\n  \"password\": \"Demo@123456\"\n}\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/login",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJlbWFpbCI6ImJhYmx1bWlhLm1ha3RlY2hAZ21haWwuY29tIiwiaXNQcmVtaXVtIjpmYWxzZSwidHdvRkFWZXJpZmllZCI6dHJ1ZSwiaWF0IjoxNzc3NDMyMjAxLCJleHAiOjE3Nzc0MzMxMDEsImF1ZCI6InNlbGFtbG92ZS1hcHAiLCJpc3MiOiJzZWxhbWxvdmUifQ.b_9Nc0m22o0T1Fi8eC3QCItprwdy4oZ4uc0E8gNQ5ic",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/logout",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refreshToken\": \"18d123cd461503bb8e73c18777e2e7833a21aa759f15579fc880be32860c947ac8027b3aeeb173648d48b5979cba4009e2a4874af99903414efbbe08b1905447\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/refresh",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"refresh"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update FCM Token",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/fcm-token",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"fcm-token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Me",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/auth/me",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\n    \"email\": \"bablumia.maktech@gmail.com\",\n    \"code\":\"413069\",\n    \"password\": \"12345678\",\n    \"confirmPassword\": \"12345678\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/reset-password",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"reset-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"bablumia.maktech@gmail.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/forgot-password",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"forgot-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Account",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"bablumia.maktech@gmail.com\",\n    \"password\": \"123456789\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/delete-account",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"delete-account"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🌐 Auth / Social Login",
+			"item": [
+				{
+					"name": "Apple Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/apple/token",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"apple",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Google Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/google/token",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"google",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Facebook Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/facebook/token",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"facebook",
+								"token"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔒 Auth / Two Factor",
+			"item": [
+				{
+					"name": "Disable 2FA",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJlbWFpbCI6ImJhYmx1bWlhLm1ha3RlY2hAZ21haWwuY29tIiwiaXNQcmVtaXVtIjp0cnVlLCJ0d29GQVZlcmlmaWVkIjp0cnVlLCJpYXQiOjE3Nzc0MzM2MzQsImV4cCI6MTc3NzQzNDUzNCwiYXVkIjoic2VsYW1sb3ZlLWFwcCIsImlzcyI6InNlbGFtbG92ZSJ9.qB3XLplDl7NXJAJYI94FnV3i0zDJ77JPx7mV0NoNfmg",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/auth/2fa",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"2fa"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Confirm 2FA",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJlbWFpbCI6ImJhYmx1bWlhLm1ha3RlY2hAZ21haWwuY29tIiwiaXNQcmVtaXVtIjpmYWxzZSwidHdvRkFWZXJpZmllZCI6dHJ1ZSwiaWF0IjoxNzc3NDMzNDY3LCJleHAiOjE3Nzc0MzQzNjcsImF1ZCI6InNlbGFtbG92ZS1hcHAiLCJpc3MiOiJzZWxhbWxvdmUifQ.bTQfD4EMi5tWRHtrSOQo29pq5R98jVV966gWbxRnsTI",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"569296\",\n    \"method\": \"TOTP\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/2fa/confirm",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"2fa",
+								"confirm"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setup 2FA",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJlbWFpbCI6ImJhYmx1bWlhLm1ha3RlY2hAZ21haWwuY29tIiwiaXNQcmVtaXVtIjpmYWxzZSwidHdvRkFWZXJpZmllZCI6dHJ1ZSwiaWF0IjoxNzc3NDMyNTM3LCJleHAiOjE3Nzc0MzM0MzcsImF1ZCI6InNlbGFtbG92ZS1hcHAiLCJpc3MiOiJzZWxhbWxvdmUifQ.V2GNgFcowRQWUTU2fxEX_3YOntabDHIHQMOiNMoF2pY",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"method\": \"TOTP\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/2fa/setup",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"2fa",
+								"setup"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify 2FA",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"preToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJ0d29GQVZlcmlmaWVkIjpmYWxzZSwic2NvcGUiOiJwcmUtMmZhIiwiaWF0IjoxNzc3NDMzNTY4LCJleHAiOjE3Nzc0MzQxNjh9.3kPha1u_oWTlZ6hHPOP1TR_za1dX6r6t6ZGUQZaaJqk\",\n    \"code\": \"293864\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/auth/2fa/verify",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"auth",
+								"2fa",
+								"verify"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "👤 Profile",
+			"item": [
+				{
+					"name": "Get  My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/profile",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update My Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Bablu Mia\",\n    \"dateOfBirth\": \"1998-06-15\",\n    \"gender\": \"MAN\",\n    \"bio\": \"Backend developer, love scalable systems.\",\n    \"interests\": [],\n    \"height\": 175,\n    \"heightUnit\": \"CM\",\n    \"ethnicity\": \"ETHIOPIAN\",\n    \"religion\": \"ISLAM\",\n    \"languages\": \"ENGLISH\",\n    \"education\": \"BSc in Computer Science\",\n    \"profession\": \"Backend Developer\",\n    \"relationshipIntent\": \"LONG_TERM\",\n    \"locationLat\": 23.8103,\n    \"locationLng\": 90.4125,\n    \"city\": \"Dhaka\",\n    \"country\": \"Bangladesh\",\n    \"prefAgeMin\": 20,\n    \"prefAgeMax\": 30,\n    \"prefGenders\": \"WOMAN\",\n    \"prefMaxDistanceKm\": 50,\n    \"prefEthnicities\": \"ETHIOPIAN\",\n    \"prefOnlyVerified\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/profile",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Avatar",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJlbWFpbCI6ImJhYmx1bWlhLm1ha3RlY2hAZ21haWwuY29tIiwiaXNQcmVtaXVtIjpmYWxzZSwidHdvRkFWZXJpZmllZCI6dHJ1ZSwiaWF0IjoxNzc3NDQwNjIxLCJleHAiOjE3Nzc0NDE1MjEsImF1ZCI6InNlbGFtbG92ZS1hcHAiLCJpc3MiOiJzZWxhbWxvdmUifQ.snk2AnUdVOTe9GFHDlRnwQicnglfqiNdOnVvUpcmV1k",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "avatar",
+									"type": "file",
+									"src": "/home/bablu/Downloads/avatar.png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/profile/avatar",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"profile",
+								"avatar"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZGRlMGEwMy1hYTRmLTQxNzMtYmE1MC03ZjI4MmNmMThkNTIiLCJlbWFpbCI6ImJhYmx1bWlhLm1ha3RlY2hAZ21haWwuY29tIiwiaXNQcmVtaXVtIjpmYWxzZSwidHdvRkFWZXJpZmllZCI6dHJ1ZSwiaWF0IjoxNzc3NDQxMzIxLCJleHAiOjE3Nzc0NDIyMjEsImF1ZCI6InNlbGFtbG92ZS1hcHAiLCJpc3MiOiJzZWxhbWxvdmUifQ.C28hFMaLnSWNoarWYf9DfM0LxCHBSBoUXBjFCjQFcDg",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"currentPassword\": \"12345678\",\n    \"newPassword\": \"123456789\",\n    \"confirmPassword\": \"123456789\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/profile/change-password",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"profile",
+								"change-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Account Visibility",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"REPORT\",\n    \"reportedId\": \"ddde0a03-aa4f-4173-ba50-7f282cf18d52\",\n    \"reason\": \"SPAM\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/profile/visibility",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"profile",
+								"visibility"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Account Visibility",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"visibilityMode\": \"MATCHES_ONLY\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/profile/visibility",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"profile",
+								"visibility"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🛡️ Admin",
+			"item": [
+				{
+					"name": "User Management",
+					"item": [
+						{
+							"name": "List Users",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/admin/users",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"admin",
+										"users"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "User Details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/admin/users/b6a27ab8-11fe-4587-b399-2d1267752e26",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"admin",
+										"users",
+										"b6a27ab8-11fe-4587-b399-2d1267752e26"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "User Status Update",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNmEyN2FiOC0xMWZlLTQ1ODctYjM5OS0yZDEyNjc3NTJlMjYiLCJlbWFpbCI6ImFkbWluQHNlbGFtbG92ZS5jb20iLCJpc1ByZW1pdW0iOmZhbHNlLCJ0d29GQVZlcmlmaWVkIjp0cnVlLCJpYXQiOjE3Nzc0NTA5ODksImV4cCI6MTc3NzQ1MTg4OSwiYXVkIjoic2VsYW1sb3ZlLWFwcCIsImlzcyI6InNlbGFtbG92ZSJ9.4cMEhAO-uxQ8PwFpwA-2zIUOdxigEJBG6LRvVJJmoZk",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"status\":\"active\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/admin/users/ddde0a03-aa4f-4173-ba50-7f282cf18d52/status",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"admin",
+										"users",
+										"ddde0a03-aa4f-4173-ba50-7f282cf18d52",
+										"status"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete User",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiNmEyN2FiOC0xMWZlLTQ1ODctYjM5OS0yZDEyNjc3NTJlMjYiLCJlbWFpbCI6ImFkbWluQHNlbGFtbG92ZS5jb20iLCJpc1ByZW1pdW0iOmZhbHNlLCJ0d29GQVZlcmlmaWVkIjp0cnVlLCJpYXQiOjE3Nzc0NTA5ODksImV4cCI6MTc3NzQ1MTg4OSwiYXVkIjoic2VsYW1sb3ZlLWFwcCIsImlzcyI6InNlbGFtbG92ZSJ9.4cMEhAO-uxQ8PwFpwA-2zIUOdxigEJBG6LRvVJJmoZk",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"status\":\"active\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/admin/users/ddde0a03-aa4f-4173-ba50-7f282cf18d52",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"admin",
+										"users",
+										"ddde0a03-aa4f-4173-ba50-7f282cf18d52"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Report",
+					"item": [
+						{
+							"name": "List Reports",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/reports/admin",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"reports",
+										"admin"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Report Details",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/reports/admin/51d61f3c-eafd-4bd8-8bf5-624d02607e31",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"reports",
+										"admin",
+										"51d61f3c-eafd-4bd8-8bf5-624d02607e31"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Report Review",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"status\":\"DISMISSED\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/reports/admin/51d61f3c-eafd-4bd8-8bf5-624d02607e31/review",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"reports",
+										"admin",
+										"51d61f3c-eafd-4bd8-8bf5-624d02607e31",
+										"review"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Faqs",
+					"item": [
+						{
+							"name": "Get Faqs",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/help/admin/faqs",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"help",
+										"admin",
+										"faqs"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Faqs",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"question\": \"How do I change my delivery location?\",\n    \"answer\": \"Go to settings...\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/help/admin/faqs",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"help",
+										"admin",
+										"faqs"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Reorder Faqs",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"items\": [\n        {\n            \"id\": \"2e40bb6f-a3e2-4630-86f4-e6a63c399da2\",\n            \"order\": 1\n        }\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/help/admin/faqs/reorder",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"help",
+										"admin",
+										"faqs",
+										"reorder"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Faq",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"question\": \"How do I change my delivery location?\",\n    \"answer\": \"Go to settings...\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/help/admin/faqs/2e40bb6f-a3e2-4630-86f4-e6a63c399da2",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"help",
+										"admin",
+										"faqs",
+										"2e40bb6f-a3e2-4630-86f4-e6a63c399da2"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Faq",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"question\": \"How do I change my delivery location?\",\n    \"answer\": \"Go to settings...\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/help/admin/faqs/2e40bb6f-a3e2-4630-86f4-e6a63c399da2",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"help",
+										"admin",
+										"faqs",
+										"2e40bb6f-a3e2-4630-86f4-e6a63c399da2"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Community Rule",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{access_token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"content\":\"Welcome to our community. To ensure a safe, respectful, and enjoyable experience for everyone, please follow these rules\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/help/admin/community-rules",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"help",
+										"admin",
+										"community-rules"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "🪪 KYC Verification",
+			"item": [
+				{
+					"name": "Admin Review KYC",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"action\":\"approve\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/kyc/admin/842a0d1e-5a9f-4eff-8b2a-77b7d31dac6a/review",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"kyc",
+								"admin",
+								"842a0d1e-5a9f-4eff-8b2a-77b7d31dac6a",
+								"review"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin List KYC",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/kyc/admin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"kyc",
+								"admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Submit KYC",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "frontImage",
+									"type": "file",
+									"src": "/home/bablu/Downloads/avatar2.webp"
+								},
+								{
+									"key": "backImage",
+									"type": "file",
+									"src": "/home/bablu/Downloads/avatar.png"
+								},
+								{
+									"key": "documentType",
+									"value": "NID",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/kyc/submit",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"kyc",
+								"submit"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get KYC Status",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/kyc/status",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"kyc",
+								"status"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🚩 Report",
+			"item": [
+				{
+					"name": "Reports Reasons",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/reports/reasons",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"reports",
+								"reasons"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Report",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"REPORT\",\n    \"reportedId\": \"ddde0a03-aa4f-4173-ba50-7f282cf18d52\",\n    \"reason\": \"SPAM\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/reports",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"reports"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "My Reports",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"REPORT\",\n    \"reportedId\": \"ddde0a03-aa4f-4173-ba50-7f282cf18d52\",\n    \"reason\": \"SPAM\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/reports/mine",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"reports",
+								"mine"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Blocked",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"REPORT\",\n    \"reportedId\": \"ddde0a03-aa4f-4173-ba50-7f282cf18d52\",\n    \"reason\": \"SPAM\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/reports/blocked",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"reports",
+								"blocked"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Make Unblock",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"REPORT\",\n    \"reportedId\": \"ddde0a03-aa4f-4173-ba50-7f282cf18d52\",\n    \"reason\": \"SPAM\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/reports/block/ddde0a03-aa4f-4173-ba50-7f282cf18d52",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"reports",
+								"block",
+								"ddde0a03-aa4f-4173-ba50-7f282cf18d52"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "💛 Discovery",
+			"item": [
+				{
+					"name": "Feed",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/discovery/feed?country=canada",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"discovery",
+								"feed"
+							],
+							"query": [
+								{
+									"key": "gender",
+									"value": "woman",
+									"disabled": true
+								},
+								{
+									"key": "ageMin",
+									"value": "20",
+									"disabled": true
+								},
+								{
+									"key": "ageMax",
+									"value": "25",
+									"disabled": true
+								},
+								{
+									"key": "heritage",
+									"value": "ETHIOPIAN",
+									"disabled": true
+								},
+								{
+									"key": "country",
+									"value": "canada"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Swipe",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"toUserId\": \"75c3d661-8afe-4f75-91e6-1f99e723e787\",\n    \"action\": \"LIKE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/discovery/swipe",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"discovery",
+								"swipe"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "filters",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/discovery/filters",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"discovery",
+								"filters"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Likes Received",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/discovery/likes/me",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"discovery",
+								"likes",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Matches",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/matches",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"matches"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "💬 Chat",
+			"item": [
+				{
+					"name": "Active Users",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chat/online-status",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chat",
+								"online-status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Conversations",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chat/conversations",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chat",
+								"conversations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Messages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/chat/conversations/33a0e27a-d1b8-4cd6-ac01-ed49b71ba0fb/messages",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chat",
+								"conversations",
+								"33a0e27a-d1b8-4cd6-ac01-ed49b71ba0fb",
+								"messages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Message",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/chat/conversations/33a0e27a-d1b8-4cd6-ac01-ed49b71ba0fb/messages/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chat",
+								"conversations",
+								"33a0e27a-d1b8-4cd6-ac01-ed49b71ba0fb",
+								"messages",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔔 Notifications",
+			"item": [
+				{
+					"name": "Mark All Notifications Read",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/notifications/read-all",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"notifications",
+								"read-all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Notification Read",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/notifications/:id/read",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"notifications",
+								":id",
+								"read"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Notifications",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/notifications",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Notifications Unread Count",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/notifications/unread-count",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"notifications",
+								"unread-count"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete All Notifications",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/notifications",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Notifications",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/notifications/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"notifications",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "⚙️ Settings",
+			"item": [
+				{
+					"name": "Get Notifications Settings",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"REPORT\",\n    \"reportedId\": \"ddde0a03-aa4f-4173-ba50-7f282cf18d52\",\n    \"reason\": \"SPAM\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/settings/notifications",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"settings",
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Notifications Settings",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/settings/notifications",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"settings",
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "❓ Help",
+			"item": [
+				{
+					"name": "Get Faqs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/help/faqs",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"help",
+								"faqs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Community Rules",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/help/community-rules",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"help",
+								"community-rules"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "⭐ Subscription",
+			"item": [
+				{
+					"name": "Get Subscription",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/subscriptions",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"subscriptions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Google Subscription",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/subscriptions/google",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"subscriptions",
+								"google"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Apple Subscription",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/subscriptions/apple",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"subscriptions",
+								"apple"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Subscription Plans",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/subscription/plans",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"subscription",
+								"plans"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Subscription",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/subscription/cancel",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"subscription",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					"pm.request.headers.upsert({",
+					"  key: 'x-device-id',",
+					"  value: 'your-device-id-here'",
+					"});"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

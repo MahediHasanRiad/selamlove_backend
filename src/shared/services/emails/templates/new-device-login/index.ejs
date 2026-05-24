@@ -1,0 +1,26 @@
+<%- await include('../partials/header') %>
+
+<h2 style="font-size: 22px; color: #222; margin-bottom: 12px;">
+	Hi <%= username || 'there' %>,
+</h2>
+
+<p>
+	We detected a sign-in to your <strong><%= appName %></strong> account from a new device or location.
+</p>
+
+<div class="code-box" aria-label="Device info">
+	<span style="font-size:14px; font-weight:600; letter-spacing:0; color:#333;"><%= deviceInfo || 'Unknown device' %></span>
+	<small>IP: <%= ipAddress || 'Unknown' %></small>
+</div>
+
+<div class="alert-warning">
+	If this was you, no action is needed. If you don't recognize this activity, please reset your password immediately.
+</div>
+
+<hr class="divider" />
+
+<p style="font-size: 13px; color: #777;">
+	If you need help, reply to this email and our team will assist you.
+</p>
+
+<%- await include('../partials/footer') %>
